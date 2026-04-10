@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String     @id @default(cuid())
+  name           String?
+  email          String     @unique
+  hashedPassword String
+  plan           String     @default("free") // free | starter | pro
+  stripeCustomerId String?
+  stripeSubId    String?
+  sequencesUsed  Int        @default(0)
+  sequencesLimit Int        @default(5) // free tier gets 5
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  sequences      Sequence[]
+}
+
+model Sequence {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prospectName  String
+  prospectUrl   String
+  prospectInfo  String   // scraped context stored as JSON
+  emails        String   // JSON array of generated emails
+  subjectLines  String   // JSON array of A/B subject lines
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+}
