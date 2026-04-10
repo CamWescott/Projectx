@@ -15,6 +15,7 @@ export default function Footer() {
           </div>
           <div className="flex gap-6">
             <Link href="/pricing" className="text-sm text-gray-500 hover:text-gray-700">Pricing</Link>
+            <Link href="/privacy" className="text-sm text-gray-500 hover:text-gray-700">Privacy Policy</Link>
           </div>
           <p className="text-sm text-gray-400">&copy; 2026 EmailPilot. All rights reserved.</p>
         </div>

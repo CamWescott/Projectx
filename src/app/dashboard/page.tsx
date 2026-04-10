@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import ProspectForm from "@/components/ProspectForm";
 import EmailSequenceView from "@/components/EmailSequence";
@@ -110,6 +110,46 @@ export default function DashboardPage() {
             onSelect={setActiveSequence}
             activeId={activeSequence?.id}
           />
+
+          {/* Data & Privacy */}
+          <div className="card">
+            <h3 className="text-sm font-semibold text-gray-900">Data &amp; Privacy</h3>
+            <p className="mt-1 text-xs text-gray-500">
+              Export or delete your data per our{" "}
+              <a href="/privacy" className="text-brand-600 underline">privacy policy</a>.
+            </p>
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={async () => {
+                  const res = await fetch("/api/account");
+                  if (res.ok) {
+                    const blob = await res.blob();
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "emailpilot-data-export.json";
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }
+                }}
+                className="btn-secondary text-xs"
+              >
+                Export Data
+              </button>
+              <button
+                onClick={async () => {
+                  if (!confirm("This will permanently delete your account and all sequences. This cannot be undone. Continue?")) return;
+                  const res = await fetch("/api/account", { method: "DELETE" });
+                  if (res.ok) {
+                    signOut({ callbackUrl: "/" });
+                  }
+                }}
+                className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+              >
+                Delete Account
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Right column: sequence viewer */}
